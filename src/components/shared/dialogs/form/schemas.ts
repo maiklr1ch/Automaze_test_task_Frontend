@@ -13,5 +13,6 @@ export const formSchema = z.object({
         .number()
         .min(1, "Пріоритет має бути не менше 1")
         .max(10, "Пріоритет має бути не більше 10"),
-    isDone: z.boolean()
+    isDone: z.boolean(),
+    dueDate: z.date("Дата виконання є обов'язковою"),
 });

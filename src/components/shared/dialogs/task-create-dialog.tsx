@@ -43,11 +43,12 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
             name: "",
             description: "",
             priority: 10,
-            isDone: false
+            isDone: false,
+            dueDate: new Date(0),
         },
     });
 
-    async function onSubmit(data: z.infer<typeof formSchema>) { 
+    async function onSubmit(data: z.infer<typeof formSchema>) {
         setIsOpen(false);
         Api.tasks
             .add({
@@ -55,7 +56,7 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                 description: data.description,
                 priority: data.priority,
                 isDone: data.isDone,
-                dueDate,
+                dueDate: data.dueDate,
             })
             .then(setTasks);
     }
@@ -98,7 +99,7 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                                 </div>
                             )}
                         />
-                        <Controller 
+                        <Controller
                             name="description"
                             control={form.control}
                             render={({ field, fieldState }) => (
@@ -120,7 +121,7 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                                 </div>
                             )}
                         />
-                        <Controller 
+                        <Controller
                             name="priority"
                             control={form.control}
                             render={({ field, fieldState }) => (
@@ -136,7 +137,9 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                                         name="priority"
                                         placeholder="Вкажіть пріоритет завдання (1-10)"
                                         value={field.value}
-                                        onChange={(e) => field.onChange(+e.target.value)}
+                                        onChange={(e) =>
+                                            field.onChange(+e.target.value)
+                                        }
                                     />
                                     {fieldState.error && (
                                         <p className="text-red-600 text-sm">
@@ -146,16 +149,31 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                                 </div>
                             )}
                         />
-                        <DueDateSelector
-                            date={dueDate}
-                            setDate={(date) =>
-                                setDueDate(date ?? new Date(Date.now()))
-                            }
+                        <Controller
+                            name="dueDate"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <div className="grid gap-2">
+                                    <DueDateSelector
+                                        date={field.value}
+                                        setDate={(date) =>
+                                            field.onChange(
+                                                date ?? new Date(Date.now())
+                                            )
+                                        }
+                                    />
+                                    {fieldState.error && (
+                                        <p className="text-red-600 text-sm">
+                                            {fieldState.error.message}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         />
-                        <Controller 
+                        <Controller
                             name="isDone"
                             control={form.control}
-                            render={({ field     }) => (
+                            render={({ field }) => (
                                 <div className="grid gap-3">
                                     <Label htmlFor="done">Виконане?</Label>
                                     <Checkbox
@@ -175,7 +193,12 @@ export const TaskCreateDialog: FC<ITaskCreateDialog> = ({
                         <DialogClose asChild onClick={() => setIsOpen(false)}>
                             <Button variant="outline">Скасувати</Button>
                         </DialogClose>
-                        <Button type="submit" onClick={form.handleSubmit(onSubmit)}>Створити</Button>
+                        <Button
+                            type="submit"
+                            onClick={form.handleSubmit(onSubmit)}
+                        >
+                            Створити
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </form>

@@ -43,8 +43,9 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
         defaultValues: {
             name: task.name,
             description: task.description,
-            priority:  task.priority,
-            isDone: task.isDone
+            priority: task.priority,
+            isDone: task.isDone,
+            dueDate: task.dueDate,
         },
     });
 
@@ -53,6 +54,7 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
         form.setValue("description", task.description);
         form.setValue("priority", task.priority);
         form.setValue("isDone", task.isDone);
+        form.setValue("dueDate", task.dueDate);
     }, [task]);
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -63,7 +65,7 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                 description: data.description,
                 priority: data.priority,
                 isDone: data.isDone,
-                dueDate: dueDate,
+                dueDate: data.dueDate,
             })
             .then(setTasks);
     }
@@ -106,7 +108,7 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                                 </div>
                             )}
                         />
-                        <Controller 
+                        <Controller
                             name="description"
                             control={form.control}
                             render={({ field, fieldState }) => (
@@ -128,7 +130,7 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                                 </div>
                             )}
                         />
-                        <Controller 
+                        <Controller
                             name="priority"
                             control={form.control}
                             render={({ field, fieldState }) => (
@@ -144,7 +146,9 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                                         name="priority"
                                         placeholder="Вкажіть пріоритет завдання (1-10)"
                                         value={field.value}
-                                        onChange={(e) => field.onChange(+e.target.value)}
+                                        onChange={(e) =>
+                                            field.onChange(+e.target.value)
+                                        }
                                     />
                                     {fieldState.error && (
                                         <p className="text-red-600 text-sm">
@@ -154,13 +158,28 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                                 </div>
                             )}
                         />
-                        <DueDateSelector
-                            date={dueDate}
-                            setDate={(date) =>
-                                setDueDate(date ?? new Date(Date.now()))
-                            }
+                        <Controller
+                            name="dueDate"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <div className="grid gap-2">
+                                    <DueDateSelector
+                                        date={field.value}
+                                        setDate={(date) =>
+                                            field.onChange(
+                                                date ?? new Date(Date.now())
+                                            )
+                                        }
+                                    />
+                                    {fieldState.error && (
+                                        <p className="text-red-600 text-sm">
+                                            {fieldState.error.message}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         />
-                        <Controller 
+                        <Controller
                             name="isDone"
                             control={form.control}
                             render={({ field }) => (
@@ -183,7 +202,10 @@ export const TaskEditDialog: FC<ITaskEditDialog> = ({
                         <DialogClose asChild onClick={() => setIsOpen(false)}>
                             <Button variant="outline">Скасувати</Button>
                         </DialogClose>
-                        <Button type="submit" onClick={form.handleSubmit(onSubmit)}>
+                        <Button
+                            type="submit"
+                            onClick={form.handleSubmit(onSubmit)}
+                        >
                             Зберегти
                         </Button>
                     </DialogFooter>

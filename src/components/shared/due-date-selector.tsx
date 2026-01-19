@@ -24,7 +24,7 @@ export const DueDateSelector: React.FC<IDueDateSelector> = ({
     setDate,
 }) => {
     const [open, setOpen] = React.useState(false);
-    const [time, setTime] = React.useState("00:50:00");
+    const [time, setTime] = React.useState("00:00:00");
 
     React.useEffect(() => {
         if (!date) return;
@@ -35,7 +35,11 @@ export const DueDateSelector: React.FC<IDueDateSelector> = ({
         const timeStr = e.target.value;
         setTime(timeStr);
         if (!date) return;
-        const [hours, minutes, seconds] = timeStr.split(":").map((v) => +v);
+
+        const timeValues = timeStr.split(":");
+        const hours = timeValues[0] ? parseInt(timeValues[0], 10) : 0;
+        const minutes = timeValues[1] ? parseInt(timeValues[1], 10) : 0;
+        const seconds = timeValues[2] ? parseInt(timeValues[2], 10) : 0;
         const newDate = new Date(date);
         newDate.setHours(hours, minutes, seconds);
         setDate(newDate);
